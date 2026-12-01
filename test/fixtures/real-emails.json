@@ -1,0 +1,20 @@
+[
+  {
+    "name": "substack-fr",
+    "subject": "749382 est votre code de vérification Substack",
+    "text": "Voici votre code de vérification pour vous connecter à Substack :\n749382\nCe code ne sera valable que pour les 10 prochaines minutes. Si le code ne fonctionne pas, vous pouvez utiliser ce lien de vérification de connexion :\nVérifier l'email\nNe partagez ce code avec personne. Ne transférez pas cet e-mail. Les employés de Substack ne vous demanderont jamais ce code.\n© 2026 Example SAS\n12 RUE EXEMPLE, 75008 PARIS, FRANCE\n938",
+    "expected": "749382"
+  },
+  {
+    "name": "doctolib-fr",
+    "subject": "Votre code de vérification Doctolib",
+    "text": "Code de vérification\nSaisissez le code suivant pour vous connecter à votre compte Doctolib\n957212\nIl s'agit d'un code de vérification à usage unique qui n'est valable que 10 minutes.\nSi vous n’avez pas demandé ce code, nous vous conseillons de réinitialiser immédiatement votre mot de passe Doctolib. Si vous avez besoin de plus d'aide, consultez notre Centre d'aide .\nContact\nÀ propos de nous\nCentre d’aide\nVos données personnelles sont traitées par Doctolib dans le cadre de votre utilisation des services Doctolib. Pour toute question concernant vos données personnelles, vous pouvez consulter notre politique de protection des données personnelles, ou contacter contact.dataprivacy@doctolib.fr\nDoctolib analyse vos interactions avec cet e-mail à l'aide de traceurs de mesure d'audience.\nPolitique de confidentialité / Nos engagements pour protéger vos données",
+    "expected": "957212"
+  },
+  {
+    "name": "magic-link-en",
+    "subject": "Your secure link to Example is here | 2026-11-30 18:52:58",
+    "text": "Sign in to Example\nClick the button below to finish signing in. This link expires in 10 minutes.\nSign in\nIf you didn't request this email, you can safely ignore it.\nNeed a hand? Contact Example Support .\nExample, Inc.\n100 Example St, PMB 12345, San Francisco, CA 94105\nHelp · Privacy",
+    "expected": null
+  }
+]

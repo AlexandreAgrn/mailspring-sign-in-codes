@@ -1,0 +1,114 @@
+@import 'ui-variables';
+
+// Pill before the subject in the thread list. Sized like .mail-label.
+.sign-in-code-chip {
+  display: inline-grid;
+  justify-items: center;
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 0 8px;
+  line-height: 20px;
+  font-family: @font-family-monospace;
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border-radius: @border-radius-base * 2;
+  color: @component-active-color;
+  background: color-mix(in srgb, @component-active-color 12%, transparent);
+  border: 1px solid color-mix(in srgb, @component-active-color 35%, transparent);
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background: color-mix(in srgb, @component-active-color 20%, transparent);
+  }
+
+  // Both labels share one grid cell: the hidden code keeps the width stable.
+  .sign-in-code-sizer,
+  .sign-in-code-text {
+    // Not "grid-area: 1 / 1": older LESS versions compute 1 / 1 as a division.
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .sign-in-code-sizer {
+    visibility: hidden;
+  }
+
+  &.is-copied,
+  &.is-failed {
+    .sign-in-code-text {
+      font-family: inherit;
+      letter-spacing: normal;
+      white-space: nowrap;
+    }
+  }
+  &.is-copied {
+    color: #fff;
+    background: @color-success;
+    border-color: @color-success;
+  }
+  &.is-failed {
+    color: #fff;
+    background: @color-error;
+    border-color: @color-error;
+  }
+}
+
+// Button in the header of an opened message.
+.sign-in-code-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: @border-radius-base * 2;
+  border: 1px solid color-mix(in srgb, @component-active-color 35%, transparent);
+  background: color-mix(in srgb, @component-active-color 8%, transparent);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  .sign-in-code-label {
+    color: @text-color-subtle;
+    font-size: 0.85em;
+  }
+
+  .sign-in-code-value {
+    font-family: @font-family-monospace;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: @component-active-color;
+  }
+
+  .sign-in-code-action {
+    font-size: 0.85em;
+    color: @text-color-link;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, @component-active-color 16%, transparent);
+  }
+
+  &.expired {
+    opacity: 0.55;
+  }
+
+  &.is-copied {
+    opacity: 1;
+    border-color: @color-success;
+    background: color-mix(in srgb, @color-success 15%, transparent);
+    .sign-in-code-action {
+      color: @color-success;
+      font-weight: 600;
+    }
+  }
+  &.is-failed {
+    opacity: 1;
+    border-color: @color-error;
+    .sign-in-code-action {
+      color: @color-error;
+      font-weight: 600;
+    }
+  }
+}

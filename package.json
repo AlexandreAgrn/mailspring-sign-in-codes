@@ -1,0 +1,28 @@
+{
+  "name": "sign-in-codes",
+  "title": "Sign-in Codes",
+  "version": "0.1.2",
+  "description": "Shows one-time sign-in codes next to the subject and in the message header, and adds a Copy code button to new-mail notifications.",
+  "main": "./lib/main",
+  "license": "GPL-3.0",
+  "author": "Alexandre Augrain",
+  "repository": "https://github.com/AlexandreAgrn/mailspring-sign-in-codes",
+  "engines": {
+    "mailspring": "*"
+  },
+  "windowTypes": {
+    "default": true,
+    "thread-popout": true
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "tsc -p . && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^17.0.0",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "typescript": "^5.9.0"
+  }
+}
