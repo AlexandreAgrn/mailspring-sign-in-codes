@@ -2,6 +2,10 @@
 
 A small Mailspring plugin for one-time sign-in codes received by email.
 
+![Sign-in Codes in Mailspring: code pill in the thread list, copy button in the message header and on the notification](docs/preview.png)
+
+<sub>Illustration with fictional senders.</sub>
+
 - **Thread list:** a pill with the code appears before the subject for 15 minutes after the email arrives. One click copies it.
 - **Message header:** a "Code 123456 · Copy" button in the header of the opened message. Shown dimmed once the code is probably expired.
 - **Notifications:** new-mail notifications get a "Copy code 123456" button, in first position. The plugin adds the button to Mailspring's existing notification, so there is still one notification per email.
