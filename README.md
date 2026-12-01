@@ -14,6 +14,12 @@ The copied code is removed from the clipboard after 90 seconds if it is still th
 
 Magic sign-in links are not handled (planned for a later version).
 
+## Themes
+
+The pill and the header button use the accent color of the active theme, so they follow light and dark themes.
+
+Works great with the [Brume](https://github.com/AlexandreAgrn/mailspring-theme-brume) theme for Mailspring: fully compatible, the pill takes Brume's accent color.
+
 ## Privacy
 
 Detection runs locally, on the subject and the text of the email. Codes are kept in memory only: nothing is written to disk, and nothing is stored in plugin metadata (which Mailspring syncs to its servers). The plugin makes no network requests.
