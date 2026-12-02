@@ -45,6 +45,10 @@ Mailspring copies the folder into its `packages` directory and enables the plugi
 
 Open **Preferences > Sign-in Codes**:
 
+![Preferences > Sign-in Codes: thread list delay, Copy button on notifications, optional Copy and archive button, clipboard delay](docs/settings.png)
+
+<sub>Illustration of the preferences tab.</sub>
+
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Show the code before the subject for | 15 min | How long the pill stays in the thread list after the email arrives. |
