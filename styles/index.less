@@ -86,6 +86,21 @@
     color: @text-color-link;
   }
 
+  .sign-in-code-archive {
+    padding-left: 6px;
+    border-left: 1px solid color-mix(in srgb, @component-active-color 35%, transparent);
+
+    &:hover {
+      text-decoration: underline;
+    }
+    &.is-busy {
+      opacity: 0.5;
+    }
+    &.is-failed {
+      color: @color-error;
+    }
+  }
+
   &:hover {
     background: color-mix(in srgb, @component-active-color 16%, transparent);
   }
@@ -110,5 +125,25 @@
       color: @color-error;
       font-weight: 600;
     }
+  }
+}
+
+// Preferences tab. Only used by the fallback markup on Mailspring versions without
+// SettingsGroup / SettingsRow; newer versions style the tab with their own classes.
+.container-sign-in-codes {
+  .sign-in-codes-prefs-group {
+    margin-bottom: 24px;
+  }
+  .sign-in-codes-prefs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+  }
+  .sign-in-codes-prefs-hint,
+  .sign-in-codes-prefs-footnote {
+    color: @text-color-subtle;
+    font-size: 0.9em;
   }
 }

@@ -1,11 +1,12 @@
 import { NativeNotifications } from 'mailspring-exports';
 import { detectCode } from './detector';
 import { copyCode } from './clipboard';
+import { archiveThread } from './archive';
 import { setting, t } from './settings';
 
 // unread-notifications calls NativeNotifications.displayNotification() with the
-// subject as subtitle and the snippet as body. Wrapping that call lets us add a
-// "Copy code" button to the existing notification instead of showing a second one.
+// subject as subtitle and the snippet as body. Wrapping that call lets us add our
+// buttons to the existing notification instead of showing a second one.
 
 let original: ((options?: any) => any) | null = null;
 let wrapped: ((options?: any) => any) | null = null;
@@ -13,11 +14,11 @@ let wrapped: ((options?: any) => any) | null = null;
 type Notify = (options: any) => Promise<any> | any;
 
 // Short confirmation, since a notification button gives no feedback of its own.
-async function confirmCopy(notify: Notify | undefined, code: string, ok: boolean) {
+async function confirm(notify: Notify | undefined, title: string) {
   if (!notify) return;
   try {
     const handle = await notify({
-      title: ok ? t('copiedTitle', code) : t('failed'),
+      title,
       tag: 'sign-in-codes-copied',
       playSound: false,
       playDefaultSound: false,
@@ -33,6 +34,11 @@ export function withCopyAction(options: any = {}, notify?: Notify): any {
   const match = detectCode({ subject: options.subtitle, text: options.body });
   if (!match) return options;
 
+  const code = match.code;
+  const ours = [{ type: 'button', text: t('copyCode', code) }];
+  const withArchive = setting('copyAndArchive') && !!options.threadId;
+  if (withArchive) ours.push({ type: 'button', text: t('copyAndArchive') });
+
   const previous = options.onActivate;
   return {
     ...options,
@@ -40,14 +46,23 @@ export function withCopyAction(options: any = {}, notify?: Notify): any {
     // the first action as the notification's button (Alerts style) instead of "Reply".
     canReply: false,
     // First position: macOS shows the first action as the visible button.
-    actions: [{ type: 'button', text: t('copyCode', match.code) }, ...(options.actions || [])],
+    actions: [...ours, ...(options.actions || [])],
     onActivate: (event: any) => {
       if (event && event.activationType === 'action' && typeof event.actionIndex === 'number') {
         if (event.actionIndex === 0) {
-          copyCode(match.code).then((ok) => confirmCopy(notify, match.code, ok));
+          copyCode(code).then((ok) => confirm(notify, ok ? t('copiedTitle', code) : t('failed')));
           return undefined;
         }
-        return previous ? previous({ ...event, actionIndex: event.actionIndex - 1 }) : undefined;
+        if (withArchive && event.actionIndex === 1) {
+          copyCode(code).then(async (ok) => {
+            if (!ok) return confirm(notify, t('failed'));
+            const archived = await archiveThread(options.threadId);
+            return confirm(notify, archived ? t('copiedArchivedTitle', code) : t('copiedTitle', code));
+          });
+          return undefined;
+        }
+        const shifted = { ...event, actionIndex: event.actionIndex - ours.length };
+        return previous ? previous(shifted) : undefined;
       }
       return previous ? previous(event) : undefined;
     },

@@ -10,6 +10,8 @@ A small Mailspring plugin for one-time sign-in codes received by email.
 - **Message header:** a "Code 123456 · Copy" button in the header of the opened message. Shown dimmed once the code is probably expired.
 - **Notifications:** new-mail notifications get a "Copy code 123456" button, in first position. The plugin adds the button to Mailspring's existing notification, so there is still one notification per email.
 
+- **Copy and archive (optional, off by default):** a second button, on the notification and in the message header, copies the code, marks the email as read and archives it. Turn it on in the preferences.
+
 The copied code is removed from the clipboard after 90 seconds if it is still there.
 
 Magic sign-in links are not handled (planned for a later version).
@@ -41,13 +43,16 @@ Mailspring copies the folder into its `packages` directory and enables the plugi
 
 ## Settings
 
-No settings screen yet. Values can be set in Mailspring's `config.json`, under `"sign-in-codes"`:
+Open **Preferences > Sign-in Codes**:
 
-| Key | Default | Meaning |
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| `maxAgeMinutes` | `15` | How long the pill stays in the thread list after the email arrives. |
-| `clearClipboardAfterSeconds` | `90` | Delay before emptying the clipboard if it still holds the code. `0` disables it. |
-| `notificationAction` | `true` | Adds the "Copy code" button to notifications. |
+| Show the code before the subject for | 15 min | How long the pill stays in the thread list after the email arrives. |
+| Copy button on notifications | On | Adds the "Copy code" button to new-mail notifications. |
+| Copy and archive button | Off | Adds a button that copies the code, marks the email as read and archives it. |
+| Empty the clipboard after | 90 s | Only if the clipboard still holds the copied code. "Never" turns it off. |
+
+The values are stored in Mailspring's `config.json`, under `"sign-in-codes"` (`maxAgeMinutes`, `notificationAction`, `copyAndArchive`, `clearClipboardAfterSeconds`). A value set by hand there shows up in the preferences.
 
 ## How detection works
 

@@ -1,7 +1,7 @@
 {
   "name": "sign-in-codes",
   "title": "Sign-in Codes",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Shows one-time sign-in codes next to the subject and in the message header, and adds a Copy code button to new-mail notifications.",
   "main": "./lib/main",
   "license": "GPL-3.0",

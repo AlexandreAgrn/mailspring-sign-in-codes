@@ -16,11 +16,34 @@ const fakeNotifications = {
   },
 };
 
+const prefsTabs = [];
+const queuedTasks = [];
+const threads = { t1: { id: 't1', accountId: 'a1' } };
+
 const fakes = {
   'mailspring-exports': {
     React,
     getCurrentLocale: () => 'fr',
     NativeNotifications: fakeNotifications,
+    PreferencesUIStore: {
+      TabItem: class {
+        constructor(opts) {
+          Object.assign(this, opts);
+        }
+      },
+      registerPreferencesTab: (tab) => prefsTabs.push(tab),
+      unregisterPreferencesTab: (id) => {
+        const i = prefsTabs.findIndex((x) => x.tabId === id);
+        if (i >= 0) prefsTabs.splice(i, 1);
+      },
+    },
+    Thread: class {},
+    DatabaseStore: { find: async (klass, id) => threads[id] || null },
+    TaskFactory: {
+      taskForSettingUnread: ({ threads, unread }) => ({ type: 'unread', ids: threads.map((x) => x.id), unread }),
+      tasksForArchiving: ({ threads }) => [{ type: 'archive', ids: threads.map((x) => x.id) }],
+    },
+    Actions: { queueTasks: (tasks) => queuedTasks.push(...tasks) },
     ComponentRegistry: {
       register: (c, opts) => registered.push([c, opts]),
       unregister: (c) => {
@@ -39,6 +62,8 @@ const fakes = {
     },
   },
   electron: {},
+  // Empty kit: the preferences tab must fall back to plain markup.
+  'mailspring-component-kit': {},
 };
 
 const originalLoad = Module._load;
@@ -50,7 +75,16 @@ Module._load = function (request, parent, isMain) {
 global.AppEnv = {
   isMainWindow: () => true,
   getLoadSettings: () => ({ resourcePath: __dirname }),
-  config: { get: (key) => (key === 'sign-in-codes.clearClipboardAfterSeconds' ? 0 : undefined) },
+  config: {
+    values: { 'sign-in-codes.clearClipboardAfterSeconds': 0 },
+    get(key) {
+      return this.values[key];
+    },
+    set(key, value) {
+      this.values[key] = value;
+    },
+    onDidChange: () => ({ dispose() {} }),
+  },
 };
 
 const main = require('../lib/main');
@@ -65,8 +99,10 @@ test('activate registers both components and wraps notifications; deactivate und
     ['Thread:MailLabel', 'MessageHeaderStatus']
   );
   assert.notEqual(fakeNotifications.displayNotification, before);
+  assert.deepEqual(prefsTabs.map((x) => [x.tabId, x.displayName]), [['SignInCodes', 'Codes de connexion']]);
   main.deactivate();
   assert.equal(registered.length, 0);
+  assert.equal(prefsTabs.length, 0);
   assert.equal(fakeNotifications.displayNotification, before);
 });
 
@@ -176,5 +212,108 @@ test('copyCode reports failure when no clipboard is reachable', async () => {
     console.error = error;
     fakes['@electron/remote'] = remote;
     resetClipboardCache();
+  }
+});
+
+test('copy and archive: off by default, adds a second button when enabled', async () => {
+  main.activate();
+  const received = [];
+  const options = () => ({
+    title: 'Substack',
+    subtitle: '246971 is your Substack verification code',
+    body: 'Voici votre code',
+    threadId: 't1',
+    canReply: true,
+    actions: [
+      { type: 'button', text: 'Mark as Read' },
+      { type: 'button', text: 'Archive' },
+    ],
+    onActivate: (e) => received.push(e),
+  });
+
+  await fakeNotifications.displayNotification(options());
+  assert.deepEqual(
+    fakeNotifications.calls.pop().actions.map((a) => a.text),
+    ['Copier le code 246971', 'Mark as Read', 'Archive']
+  );
+
+  AppEnv.config.set('sign-in-codes.copyAndArchive', true);
+  await fakeNotifications.displayNotification(options());
+  const sent = fakeNotifications.calls.pop();
+  assert.deepEqual(
+    sent.actions.map((a) => a.text),
+    ['Copier le code 246971', 'Copier et archiver', 'Mark as Read', 'Archive']
+  );
+
+  clipboardState.text = '';
+  sent.onActivate({ activationType: 'action', actionIndex: 1 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(clipboardState.text, '246971');
+  assert.deepEqual(queuedTasks.splice(0), [
+    { type: 'unread', ids: ['t1'], unread: false },
+    { type: 'archive', ids: ['t1'] },
+  ]);
+  assert.equal(fakeNotifications.calls.pop().title, 'Code 246971 copié, mail archivé');
+
+  // Mailspring's own "Archive" button keeps working, with its original index.
+  sent.onActivate({ activationType: 'action', actionIndex: 3 });
+  assert.deepEqual(received, [{ activationType: 'action', actionIndex: 1 }]);
+
+  AppEnv.config.set('sign-in-codes.copyAndArchive', false);
+  main.deactivate();
+});
+
+test('message header shows "Copier et archiver" only when enabled', () => {
+  const message = {
+    id: 'm9',
+    threadId: 't1',
+    subject: '246971 is your Substack verification code',
+    date: new Date(),
+    body: '<p>Voici votre code</p>',
+    snippet: '',
+  };
+  const off = ReactDOMServer.renderToString(React.createElement(SignInCodeHeader, { message }));
+  assert.doesNotMatch(off, /Copier et archiver/);
+  AppEnv.config.set('sign-in-codes.copyAndArchive', true);
+  const on = ReactDOMServer.renderToString(React.createElement(SignInCodeHeader, { message }));
+  assert.match(on, /Copier et archiver/);
+  AppEnv.config.set('sign-in-codes.copyAndArchive', false);
+});
+
+test('preferences tab renders every setting, with fallback markup', () => {
+  const Prefs = require('../lib/components/preferences').default;
+  AppEnv.config.set('sign-in-codes.maxAgeMinutes', 7);
+  const html = ReactDOMServer.renderToString(React.createElement(Prefs));
+  assert.match(html, /container-sign-in-codes/);
+  assert.match(html, /Afficher le code devant le sujet pendant/);
+  assert.match(html, /Bouton Copier sur les notifications/);
+  assert.match(html, /Bouton Copier et archiver/);
+  assert.match(html, /Vider le presse-papiers après/);
+  // A value set by hand in config.json stays visible and selected.
+  assert.match(html, /<option selected="" value="7">7 min<\/option>/);
+  // Copy and archive is off by default.
+  assert.match(html, /aria-label="Bouton Copier et archiver"\/>/);
+  assert.doesNotMatch(html, /checked="" aria-label="Bouton Copier et archiver"/);
+  AppEnv.config.set('sign-in-codes.maxAgeMinutes', undefined);
+});
+
+test('preferences tab uses Mailspring settings components when they exist', () => {
+  const Prefs = require('../lib/components/preferences').default;
+  const kit = fakes['mailspring-component-kit'];
+  kit.SettingsGroup = ({ heading, children }) =>
+    React.createElement('div', { className: 'settings-group', 'data-heading': heading }, children);
+  kit.SettingsRow = ({ label, children }) =>
+    React.createElement('div', { className: 'settings-row', 'data-label': label }, children);
+  kit.Switch = ({ checked }) => React.createElement('div', { className: `slide-switch${checked ? ' active' : ''}` });
+  try {
+    const html = ReactDOMServer.renderToString(React.createElement(Prefs));
+    assert.equal((html.match(/class="settings-group"/g) || []).length, 3);
+    assert.equal((html.match(/class="settings-row"/g) || []).length, 4);
+    assert.equal((html.match(/slide-switch active/g) || []).length, 1);
+    assert.doesNotMatch(html, /sign-in-codes-prefs-group/);
+  } finally {
+    delete kit.SettingsGroup;
+    delete kit.SettingsRow;
+    delete kit.Switch;
   }
 });
