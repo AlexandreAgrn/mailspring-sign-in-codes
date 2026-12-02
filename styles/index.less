@@ -128,9 +128,15 @@
   }
 }
 
-// Preferences tab. Only used by the fallback markup on Mailspring versions without
-// SettingsGroup / SettingsRow; newer versions style the tab with their own classes.
+// Preferences tab: same width and centering as the built-in General tab.
 .container-sign-in-codes {
+  width: 100%;
+  min-width: 430px;
+  max-width: 800px;
+  margin: 0 auto;
+
+  // Only used by the fallback markup on Mailspring versions without SettingsGroup /
+  // SettingsRow; newer versions style the tab with their own classes.
   .sign-in-codes-prefs-group {
     margin-bottom: 24px;
   }
@@ -146,4 +152,13 @@
     color: @text-color-subtle;
     font-size: 0.9em;
   }
+}
+
+// Tab icon. Mailspring 1.x looks the icon up by tab id among its own images and falls back
+// to the General gear, so the plugin swaps the image with CSS. The data URI is
+// assets/icon-preferences.svg in base64. The tab is matched by its (localized) name.
+.preferences-tabs .item[aria-label="Sign-in Codes"] img.tab-icon,
+.preferences-tabs .item[aria-label="Codes de connexion"] img.tab-icon,
+.preferences-tabs .item[aria-label="Anmeldecodes"] img.tab-icon {
+  content: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MCA4MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3MjgwZWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0MjUxYzYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNzgiIGhlaWdodD0iNzgiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIgc3Ryb2tlPSIjMzg0NWE2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xNCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiI+PHJlY3QgeD0iOSIgeT0iMjciIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNiIgcng9IjQuNSIvPjxyZWN0IHg9IjMxIiB5PSIyNyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjI2IiByeD0iNC41Ii8+PHJlY3QgeD0iNTMiIHk9IjI3IiB3aWR0aD0iMTgiIGhlaWdodD0iMjYiIHJ4PSI0LjUiLz48L2c+PGcgZmlsbD0iI2ZmZiI+PGNpcmNsZSBjeD0iMTgiIGN5PSI0MCIgcj0iMy40Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMy40Ii8+PC9nPjxyZWN0IHg9IjYxIiB5PSIzMyIgd2lkdGg9IjIuNiIgaGVpZ2h0PSIxNCIgcng9IjEuMyIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==");
 }
