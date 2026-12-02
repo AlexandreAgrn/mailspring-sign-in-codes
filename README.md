@@ -1,6 +1,6 @@
 # Sign-in Codes for Mailspring
 
-A small Mailspring plugin for one-time sign-in codes received by email.
+A small plugin for [Mailspring](https://getmailspring.com), the open-source email client ([source on GitHub](https://github.com/Foundry376/Mailspring)), that handles one-time sign-in codes received by email.
 
 ![Sign-in Codes in Mailspring: code pill in the thread list, copy button in the message header and on the notification](docs/preview.png)
 
