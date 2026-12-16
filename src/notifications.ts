@@ -31,6 +31,10 @@ async function confirm(notify: Notify | undefined, title: string) {
 
 export function withCopyAction(options: any = {}, notify?: Notify): any {
   if (!setting('notificationAction')) return options;
+  // Mail notifications only. Mailspring 2 also sends calendar alerts and open-tracking
+  // events through displayNotification: an event location like "door code 4821" is not
+  // a sign-in code. Mail notifications carry the message and thread ids.
+  if (!options || (!options.messageId && !options.threadId)) return options;
   const match = detectCode({ subject: options.subtitle, text: options.body });
   if (!match) return options;
 

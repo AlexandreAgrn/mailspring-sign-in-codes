@@ -111,6 +111,8 @@ test('notification with a code gets a Copy button first, other actions keep thei
   const received = [];
   await fakeNotifications.displayNotification({
     title: 'Doctolib',
+    threadId: 't0',
+    messageId: 'm0',
     subtitle: 'Votre code de vérification Doctolib',
     body: 'Saisissez le code suivant pour vous connecter à votre compte Doctolib 957212',
     canReply: true,
@@ -147,6 +149,15 @@ test('notification with a code gets a Copy button first, other actions keep thei
 test('notification without a code is passed through untouched', async () => {
   main.activate();
   const options = { title: 'Bob', subtitle: 'Lunch?', body: 'Are you free at 12:30?', actions: [] };
+  await fakeNotifications.displayNotification(options);
+  assert.equal(fakeNotifications.calls.pop(), options);
+  main.deactivate();
+});
+
+test('calendar alerts and other non-mail notifications are passed through untouched', async () => {
+  main.activate();
+  // Shape of a Mailspring 2 calendar alert: no thread or message id.
+  const options = { title: 'Visite', subtitle: 'In 10 minutes', body: 'Code porte 4821, 2e étage', playDefaultSound: true };
   await fakeNotifications.displayNotification(options);
   assert.equal(fakeNotifications.calls.pop(), options);
   main.deactivate();
