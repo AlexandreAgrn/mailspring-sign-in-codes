@@ -124,6 +124,9 @@ const EMAIL_POSITIVES = [
   [{ subject: '[Example] Please verify your device', text: 'Verification code: 81920374\nIf you did not attempt to sign in, change your password.' }, '81920374'],
   [{ subject: 'Your Example code: 662107', text: 'Hi, here is the code you requested.' }, '662107'],
   [{ subject: 'Confirm your email', text: 'Enter the confirmation code below in the app.\n\n3047\n\nThe code is valid for 30 minutes.' }, '3047'],
+  // An email address before the code is not a postal address.
+  [{ subject: 'Verify your email', text: 'To verify your email address: 482913\nThis code expires in 10 minutes.' }, '482913'],
+  [{ subject: 'Security code', text: 'Your security code for Example Securities is 551902.' }, '551902'],
 ];
 
 const EMAIL_NEGATIVES = [
@@ -138,6 +141,11 @@ const EMAIL_NEGATIVES = [
   { subject: 'Relevé', text: 'Votre solde au 30/11/2026 est de 2 345,67 €. Confirmé le 30/11/2026 à 18h52.' },
   { subject: 'Réservation confirmée', text: 'Votre réservation 4417 est confirmée pour le 12 décembre. Vol AF1234 départ 10:35.' },
   { subject: 'Security alert', text: 'A new sign-in to your account was detected on 30/11/2026 at 18:52 from Paris, 75008 FRANCE.' },
+  // Bank footers: postal codes with a country prefix, registered addresses, regulators.
+  { subject: 'Shared expenses, made simple', text: 'Investment services are provided by Example Securities UAB (company code: 300000000, address: Example ave. 1, Vilnius, the Republic of Lithuania, LT-01100), which is an investment firm authorised by the Bank of Lithuania.' },
+  { subject: 'News', text: 'Crypto products are provided by Example Digital Ltd, registered address Example Street, 7, Office 2, 3052, Limassol, Cyprus, licensed by the Cyprus Securities and Exchange Commission.' },
+  { subject: 'Ihre Rechnung', text: 'Example GmbH, Anschrift: Beispielstraße 1, D-80331 München. Bestätigung Ihrer Bestellung folgt.' },
+  { subject: 'Votre relevé', text: 'Example SA, siège social : 10 rue Exemple, CH-1201 Genève, autorisée par la FINMA. Code de sécurité de la carte : voir au dos.' },
 ];
 
 test('2FHey message shapes: codes found', () => {

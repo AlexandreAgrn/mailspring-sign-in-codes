@@ -67,7 +67,8 @@ const STRONG_KEYWORDS = [
   '\\bactivat\\w*',
   '\\bactivation\\b',
   '\\baktivier\\w*',
-  '\\bsecur\\w*',
+  // "securities" (financial instruments) is common in bank footers and is not about sign-in.
+  '\\bsecur(?!ities\\b)\\w*',
   '\\bsicherheit\\w*',
   '\\bseguridad\\b',
   '\\bsicurezza\\b',
@@ -85,6 +86,11 @@ const MEDIUM_KEYWORDS = ['\\bexpir\\w*', '\\bvalable\\b', '\\bvalid\\b', '\\bgul
 // Phrases containing "code" that are not about sign-in codes. Masked before keyword search.
 const ANTI_KEYWORDS =
   /\b(?:(?:code|codes) (?:postal|promo|promotionnel|client|article|produit|civil|du travail|de la route|source|ape|naf|couleur|barre|reduction|de reduction|cadeau|parrainage|d'acces wi-?fi)|(?:postal|zip|promo|discount|gift|voucher|coupon|referral|source|dress|area|country|bar|qr|country) codes?|barcode|postcode|zipcode|promocode|qrcode)\b/g;
+
+// Regulatory boilerplate in bank and broker footers ("authorised by the Bank of Lithuania",
+// "authorized and regulated by the FCA"). Masked like ANTI_KEYWORDS.
+const REGULATORY_PHRASES =
+  /\b(?:authori[sz]ed (?:by the|and regulated)|regulated by the|autorisee? par l|agreee? par l|zugelassen (?:von|durch) der)\b/g;
 
 const STRONG_RE = new RegExp(STRONG_KEYWORDS.join('|'), 'g');
 const GENERIC_RE = new RegExp(GENERIC_KEYWORDS.join('|'), 'g');
@@ -138,7 +144,7 @@ function normalizeSpaces(s: string): string {
 }
 
 function findKeywords(folded: string): Keyword[] {
-  const masked = blank(folded, ANTI_KEYWORDS);
+  const masked = blank(blank(folded, ANTI_KEYWORDS), REGULATORY_PHRASES);
   const out: Keyword[] = [];
   const scan = (re: RegExp, strength: Strength) => {
     re.lastIndex = 0;
@@ -156,6 +162,16 @@ function findKeywords(folded: string): Keyword[] {
   scan(MEDIUM_RE, 1);
   return out;
 }
+
+// Country letters used in front of European postal codes, then the dash. Single letters are
+// the old vehicle codes (D, F, A, B...), two letters the ISO codes. "G-" (Google) is not one.
+const COUNTRY_PREFIX =
+  /(?:^|[^\p{L}])(?:A|B|D|E|F|H|I|L|N|P|S|AD|AT|BE|BG|CH|CY|CZ|DE|DK|EE|ES|FI|FL|FR|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MC|MT|NL|NO|PL|PT|RO|SE|SI|SK|SM)-$/u;
+
+// A postal address just before the number, in the same clause: "address: ..., LT-08130",
+// "registered office: 10 avenue ...". An email or IP address is not one.
+const ADDRESS_BEFORE =
+  /(?:\b(?:registered|postal|mailing|business|head office|office|street) address|(?<!e-?mail )(?<!ip )\baddress\s*:|\badresse\s*(?:postale|du siege)?\s*:|\bsiege social|\bregistered office|\bhead office|\banschrift\b|\bindirizzo\b|\bdireccion\b)[^;!?\n]*$/;
 
 function isDigit(c: string | undefined): boolean {
   return c !== undefined && c >= '0' && c <= '9';
@@ -175,6 +191,10 @@ function rejectByBoundaries(text: string, start: number, end: number): boolean {
   if (p !== undefined && '+#@=&€$£¥©/\\%'.includes(p)) return true;
   if (p !== undefined && '-.:,'.includes(p) && isDigit(pp)) return true;
   if (p === '-' && !isLetter(pp)) return true;
+  // European postal code with its country prefix: "LT-08130", "D-80331", "CH-8001".
+  if (p === '-' && end - start <= 5 && COUNTRY_PREFIX.test(text.slice(Math.max(0, start - 4), start))) {
+    return true;
+  }
   if (n !== undefined && '%€$£¥@/'.includes(n)) return true;
   if (n !== undefined && '-.:,'.includes(n) && isDigit(nn)) return true;
   // A space-separated group followed or preceded by more digits is a longer number.
@@ -204,6 +224,7 @@ function rejectByContext(folded: string, start: number, end: number): boolean {
   if (rawPrev.endsWith(',') && /^\s+\p{L}{3,}/u.test(after)) {
     return true;
   }
+  if (ADDRESS_BEFORE.test(folded.slice(Math.max(0, start - 80), start))) return true;
   const around = folded.slice(Math.max(0, start - 40), end + 40);
   if (PROMO_CONTEXT.test(around)) return true;
   return false;
