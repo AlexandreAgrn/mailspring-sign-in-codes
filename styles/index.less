@@ -128,12 +128,12 @@
   }
 }
 
-// Preferences tab: same width and centering as the built-in General tab.
+// Preferences tab: same width as the built-in pages. Mailspring 2 aligns them to the left
+// (its page wrapper caps the width at 800px); 1.x centers them under the tab bar.
 .container-sign-in-codes {
   width: 100%;
   min-width: 430px;
   max-width: 800px;
-  margin: 0 auto;
 
   // Only used by the fallback markup on Mailspring versions without SettingsGroup /
   // SettingsRow; newer versions style the tab with their own classes.
@@ -154,7 +154,30 @@
   }
 }
 
-// Tab icon. Mailspring 1.x looks the icon up by tab id among its own images and falls back
+.container-preference-tabs + .preferences-content .container-sign-in-codes {
+  margin: 0 auto;
+}
+
+// Tab icon, Mailspring 2: the preferences sidebar picks a built-in SVG icon by tab id and
+// falls back to the General gear. The sidebar item carries the tab id, so the gear is hidden
+// and a line icon in the same style (24px grid, 1.7 stroke) is drawn in the text color,
+// which follows hover and selection. Source: assets/icon-preferences-line.svg.
+.preferences-sidebar .item#SignInCodes .icon {
+  svg {
+    display: none;
+  }
+  &::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='6.5' width='19' height='11' rx='2.5'/><circle cx='7.5' cy='12' r='0.9' fill='black'/><circle cx='11.5' cy='12' r='0.9' fill='black'/><path d='M16 9.75v4.5'/></svg>")
+      center / contain no-repeat;
+  }
+}
+
+// Tab icon, Mailspring 1.x: it looks the icon up by tab id among its own images and falls back
 // to the General gear, so the plugin swaps the image with CSS. The data URI is
 // assets/icon-preferences.svg in base64. The tab is matched by its (localized) name.
 .preferences-tabs .item[aria-label="Sign-in Codes"] img.tab-icon,
